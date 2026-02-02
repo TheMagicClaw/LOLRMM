@@ -1,0 +1,83 @@
+Name: TrustConnect
+Category: 'RMM'
+Description: |
+    TrustConnect is a free remote access software that has been recently observed in social engineering campaigns masquerading as a PDF Reader installer. It is used as a staging point for ScreenConnect deployment and lateral movement. The tool employs persistence mechanisms including registry run keys and service creation to maintain access.
+Created: '2026-02-02'
+LastModified: '2026-02-02'
+Details:
+    Website: https://trustconnectsoftware.com/
+    PEMetadata:
+        - Filename: AdobeReader.exe
+          OriginalFileName: AdobeReader.dll
+          Description: TrustConnect masquerading as Adobe Reader
+          ProductVersion: 5.27.0.0
+          FileVersion: 5.27.0.0
+          CodeSignature: TrustConnect Software PTY LTD
+          SHA256: edde2673becdf84e3b1d823a985c7984fec42cb65c7666e68badce78bd0666c0
+    Privileges: SYSTEM
+    Free: 'Yes'
+    Verification: None
+    SupportedOS:
+        - Windows
+    Capabilities:
+        - Remote access
+        - Command execution
+        - File transfer
+        - Service deployment
+    Vulnerabilities: []
+    InstallationPaths:
+        - C:\Program Files\Adobe Acrobat Reader\AdobeReader.exe
+        - '*\Adobe_Reader_Installer.exe'
+        - '*\AdobeReader.exe'
+Artifacts:
+    Disk:
+        - File: C:\Program Files\Adobe Acrobat Reader\AdobeReader.exe
+          Description: TrustConnect executable masquerading as Adobe Reader
+          OS: Windows
+        - File: C:\Program Files\Adobe Acrobat Reader\*
+          Description: Installation directory for TrustConnect
+          OS: Windows
+    EventLog:
+        - EventID: 7045
+          ProviderName: Service Control Manager
+          LogFile: System.evtx
+          ServiceName: Adobe Acrobat Reader
+          Description: Service installation event as result of TrustConnect installation
+        - EventID: 13
+          ProviderName: Microsoft-Windows-Sysmon
+          LogFile: System.evtx
+          Description: Registry modification event for persistence via Run key
+        - EventID: 1
+          ProviderName: Microsoft-Windows-Sysmon
+          LogFile: System.evtx
+          CommandLine: '"sc.exe" create "Adobe Acrobat Reader" binPath= "\"C:\\Program Files\\Adobe Acrobat Reader\\AdobeReader.exe\"" start= auto DisplayName= "Adobe Acrobat Reader"'
+          Description: Service creation via sc.exe command
+    Registry:
+        - Path: HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Run\TrustConnectAgent_*
+          Description: Registry Run key used for persistence
+        - Path: HKLM\SYSTEM\CurrentControlSet\Services\Adobe Acrobat Reader
+          Description: Service installation registry path
+    Network:
+        - Description: C2 command and control infrastructure
+          Domains:
+              - trustconnectsoftware.com
+              - '*.trustconnectsoftware.com'
+          Ports:
+              - 443
+              - 80
+Abuse:
+    - Description: Social engineering campaigns
+      Details: TrustConnect has been observed in social engineering campaigns masquerading as a PDF Reader installer to trick users into installation.
+    - Description: ScreenConnect staging
+      Details: Used as a staging point for ScreenConnect RMM deployment and lateral movement in compromised environments.
+    - Description: Installer masquerading
+      Details: The malware disguises itself as legitimate Adobe Reader installer to evade user detection.
+    - Description: Persistence
+      Details: Maintains access through registry Run keys and Windows service creation for post-exploitation activities.
+Detections: []
+References:
+    - https://www.virustotal.com/gui/file/edde2673becdf84e3b1d823a985c7984fec42cb65c7666e68badce78bd0666c0
+    - https://trustconnectsoftware.com/
+    - https://github.com/magicsword-io/LOLRMM/issues/150
+Acknowledgement:
+    - Handle: '@MagicSword'
